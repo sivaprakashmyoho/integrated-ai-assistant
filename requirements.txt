@@ -7,3 +7,5 @@ chromadb
 groq
 python-dotenv
 pg8000
+
+requests

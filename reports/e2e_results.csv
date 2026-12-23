@@ -1,0 +1,11 @@
+scenario,category,result,response_time_seconds,tools_used,details
+Working hours,Document Q&A,PASS,1.46,search_chunks (RAG),Employees must complete eight working hours per day.
+Leave approval,Document Q&A,PASS,0.95,search_chunks (RAG),Employees must obtain approval from their supervisor before taking leave.
+Confidentiality,Document Q&A,PASS,1.1,search_chunks (RAG),Employees must maintain confidentiality of company information.
+Annual bonus refusal,Unanswerable,PASS,0.96,search_chunks (RAG),I don't know based on the uploaded documents.
+Casual leave refusal,Unanswerable,PASS,0.93,search_chunks (RAG),I don't know based on the uploaded documents.
+Customer 3 details,CRM,PASS,1.41,get_customer_details,Customer ID: 3   Name: Rahul   Email: rahul@example.com   City: Bangalore   Subscription plan: Standard
+Customer 1 details,CRM,PASS,0.95,get_customer_details,Name: Arun   Plan: Basic
+Order status,Orders,PASS,7.82,get_order_status,The status of order 1042 is **Out for delivery**.
+Customer order history,Orders,PASS,14.94,get_customer_orders,Customer 3 has **4 orders**.
+Email draft,Email,PASS,7.53,Groq LLM (draft-email),Subject: Update on Order 1042 Status

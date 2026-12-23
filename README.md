@@ -1,59 +1,94 @@
 # Integrated AI Assistant
 
-A document-based AI assistant built using **FastAPI, ChromaDB, and Groq**. It allows users to upload PDF and Word documents, ask questions about their content, and receive AI-generated answers with source references.
+An AI-powered assistant built with **FastAPI, ChromaDB, Groq, PostgreSQL and HTML/CSS/JavaScript**. It combines document-based question answering, CRM customer lookup, order management queries and email draft generation in one application.
 
 ## Features
 
 - Upload PDF and DOCX documents.
-- Extract text using PyMuPDF and python-docx.
-- Split document content into overlapping chunks.
-- Generate embeddings using ChromaDB's default embedding function.
-- Store and retrieve document chunks using ChromaDB.
-- Generate context-based answers using the Groq API.
-- Display source filenames and page numbers.
+- Extract and chunk document text.
+- Generate embeddings and store them in ChromaDB.
+- Ask questions and receive answers with document sources.
+- Refuse questions unsupported by uploaded documents.
+- Retrieve customer information through a Mock CRM API.
+- Retrieve order status and customer order history from PostgreSQL.
 - Maintain conversation history using session IDs.
-- Support contextual follow-up questions.
-- Reject unsupported file formats with HTTP 415.
-- Validate API requests using Pydantic.
+- Generate formal or friendly email drafts.
+- Simple web frontend with chat, document upload and email draft features.
+- Validate API requests and handle errors.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Backend programming |
-| FastAPI | REST API development |
+| FastAPI | REST API |
 | ChromaDB | Vector database |
-| Groq API | LLM-powered responses |
-| PyMuPDF | PDF text extraction |
-| python-docx | Word document extraction |
-| Pydantic | Request and response validation |
+| Groq API | LLM responses and email generation |
+| PyMuPDF | PDF extraction |
+| python-docx | DOCX extraction |
+| PostgreSQL | Order database |
+| pg8000 | PostgreSQL connection |
+| Pydantic | Data validation |
+| HTML, CSS, JavaScript | Frontend |
+| Pytest | Unit testing |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Web Frontend<br/>HTML CSS JavaScript] --> B[FastAPI Backend]
+
+    B --> C[Document Upload and Parsing]
+    C --> D[Chunking and Embeddings]
+    D --> E[(ChromaDB)]
+    B --> E
+
+    B --> F[Groq LLM]
+    B --> G[CRM Service]
+    G --> H[Mock CRM API]
+
+    B --> I[Order Service]
+    I --> J[(PostgreSQL)]
+
+    B --> K[Email Draft Service]
+    K --> F
+```
 
 ## Project Structure
 
 ```text
 integrated-ai-assistant/
-│
 ├── app/
 │   ├── main.py
 │   ├── config.py
-│   │
 │   ├── models/
 │   │   └── schemas.py
-│   │
 │   ├── routes/
 │   │   ├── documents.py
 │   │   └── chat.py
-│   │
 │   └── services/
 │       ├── parser.py
 │       ├── chunking.py
 │       ├── embeddings.py
 │       ├── ingestion.py
-│       └── retrieval.py
-│
+│       ├── retrieval.py
+│       ├── crm.py
+│       └── orders.py
+├── mock_crm/
+│   └── main.py
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── tests/
+│   ├── test_crm.py
+│   ├── test_orders.py
+│   └── run_e2e.py
+├── reports/
+│   ├── e2e_results.csv
+│   └── test_report.md
 ├── data/
 ├── uploads/
-├── outputs/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -68,42 +103,76 @@ git clone https://github.com/sivaprakashmyoho/integrated-ai-assistant.git
 cd integrated-ai-assistant
 ```
 
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-### 3. Activate the virtual environment
-
-Windows PowerShell:
+### 2. Create and activate virtual environment
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
-```bash
+```powershell
 pip install -r requirements.txt
+pip install pytest httpx requests
 ```
 
-### 5. Configure environment variables
+### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root.
 
 ```env
 GROQ_API_KEY=your_groq_api_key
 GROQ_MODEL=openai/gpt-oss-20b
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=integrated_ai_db
+DB_USER=assistant_reader
+DB_PASSWORD=your_database_password
 ```
 
-Never commit your actual API key to GitHub.
+Use your own credentials locally. Never commit `.env` or expose credentials publicly.
 
-### 6. Run the application
+### 5. Start PostgreSQL
 
-```bash
+Install and start PostgreSQL. Create the `integrated_ai_db` database, required tables and a read-only database user with the permissions described in the project setup.
+
+### 6. Start the Mock CRM API
+
+Open a separate PowerShell terminal:
+
+```powershell
+python -m uvicorn mock_crm.main:app --reload --port 8001
+```
+
+### 7. Start the FastAPI backend
+
+Open another terminal in the project root:
+
+```powershell
 python -m uvicorn app.main:app --reload --reload-dir app
 ```
+
+Backend URL:
+
+`http://127.0.0.1:8000`
+
+API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 8. Start the frontend
+
+Open another terminal:
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+Open:
+
+`http://127.0.0.1:5500`
 
 ## API Endpoints
 
@@ -113,80 +182,77 @@ python -m uvicorn app.main:app --reload --reload-dir app
 | GET | `/health` | Health check |
 | POST | `/documents` | Upload PDF or DOCX |
 | GET | `/documents` | List uploaded documents |
-| POST | `/chat` | Ask questions about uploaded documents |
+| POST | `/chat` | Chat with documents, CRM and orders |
+| POST | `/draft-email` | Generate an email draft |
 
-## API Usage
+## Example Questions
 
-### Upload a document
+**Document Q&A**
+- How many working hours must employees complete per day?
+- Who must approve employee leave?
+- What must employees maintain confidentiality about?
 
-**POST** `/documents`
+**Unanswerable questions**
+- What is the company's annual bonus amount?
+- How many casual leave days are allowed?
 
-Upload a PDF or DOCX document using the `file` form field.
+**CRM**
+- Tell me the details and subscription plan of customer 3.
+- What is the name and plan of customer 1?
 
-### List documents
+**PostgreSQL orders**
+- What is the status of order 1042?
+- How many orders does customer 3 have?
 
-**GET** `/documents`
+**Email draft**
+- Use the Draft Email button after a conversation.
+- Choose Formal or Friendly tone.
+- Review the generated subject and body.
 
-Returns uploaded document information, including document IDs and chunk counts.
-
-### Chat with documents
-
-**POST** `/chat`
-
-Example request:
-
-```json
-{
-  "message": "How many working hours must employees complete per day?",
-  "session_id": "session-001"
-}
-```
-
-Example response:
-
-```json
-{
-  "answer": "Employees must complete eight working hours per day.",
-  "sources": [
-    {
-      "filename": "employee_policy.pdf",
-      "page": 1
-    }
-  ],
-  "session_id": "session-001"
-}
-```
+Email drafts are returned to the frontend. The application does not send emails.
 
 ## Testing
 
-The following functionality has been manually tested through FastAPI Swagger UI:
+Run mocked unit tests:
 
-- PDF document upload and text extraction.
-- DOCX document upload and text extraction.
-- Document listing.
-- Relevant question answering.
-- Contextual follow-up questions.
-- Source reference generation.
-- Unknown-answer handling.
-- Unsupported file rejection (HTTP 415).
-- Empty message and session ID validation (HTTP 422).
+```powershell
+python -m pytest tests -v
+```
 
-Open the interactive API documentation at:
+Run the 10-scenario end-to-end test:
 
-`http://127.0.0.1:8000/docs`
+```powershell
+python tests/run_e2e.py
+```
 
-## Configuration
+Test results are saved in:
 
-The application uses configurable chunking and retrieval settings, including chunk size, overlap, top-k retrieval, and a provisional retrieval-distance threshold.
+- `reports/e2e_results.csv`
+- `reports/test_report.md`
 
-Conversation history is maintained in application memory and is not persistent across server restarts.
+### Latest Test Results
 
-## Future Improvements
+| Test Type | Passed | Failed |
+|---|---:|---:|
+| End-to-end scenarios | 10 | 0 |
+| Mocked unit tests | 6 | 0 |
 
-- Server-Sent Events (SSE) for streaming responses.
-- Persistent conversation history.
-- Improved retrieval evaluation and relevance filtering.
-- Automated API testing.
+See `reports/test_report.md` for the detailed report.
+
+## Security
+
+- Environment variables are stored in `.env`.
+- `.env` is excluded through `.gitignore`.
+- PostgreSQL uses a read-only application role.
+- SQL queries use parameterized values.
+- Customer and order information is retrieved through dedicated tools.
+
+## Limitations
+
+- Conversation history is maintained in application memory and is lost when the backend restarts.
+- CRM data is currently provided by a mock API.
+- The application requires a valid Groq API key.
+- Email functionality generates drafts only; it does not send messages.
 
 ## Author
 
