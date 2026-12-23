@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>Integrated AI Assistant</h1>
+    <p>Your AI assistant for documents, customers and orders.</p>
+
+    <hr>
+
+    <h2>Chat Assistant</h2>
+
+    <div id="chat-messages">
+        <p><strong>Assistant:</strong> Hello! How can I help you today?</p>
+    </div>
+
+    <form id="chat-form">
+        <input
+            type="text"
+            id="message-input"
+            placeholder="Type your message..."
+            required
+        >
+
+        <button type="submit">Send</button>
+    </form>
+
+    <p id="loading" hidden>Assistant is thinking...</p>
+
+    <hr>
+
+    <h2>Upload Document</h2>
+
+    <input type="file" id="file-input" accept=".pdf,.docx">
+    <button id="upload-button">Upload Document</button>
+
+    <p id="upload-status"></p>
+
+    <hr>
+
+    <h2>Email Draft</h2>
+
+    <label for="email-tone">Email Tone:</label>
+
+    <select id="email-tone">
+        <option value="friendly">Friendly</option>
+        <option value="formal">Formal</option>
+    </select>
+
+    <button id="draft-button">Draft Email</button>
+
+    <p id="draft-status"></p>
+
+    <label for="email-subject">Subject:</label>
+    <input type="text" id="email-subject">
+
+    <br><br>
+
+    <label for="email-body">Email Body:</label>
+    <textarea id="email-body" rows="10" cols="60"></textarea>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

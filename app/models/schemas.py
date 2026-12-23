@@ -28,3 +28,12 @@ class ChatResponse(BaseModel):
     answer: str
     sources: list[SourceInfo]
     session_id: str
+
+class DraftEmailRequest(BaseModel):
+    session_id: str = Field(..., min_length=1)
+    tone: str = Field(default="friendly", pattern="^(formal|friendly)$")
+
+
+class DraftEmailResponse(BaseModel):
+    subject: str
+    body: str
